@@ -1,1 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Echo Finance Pro</title>
 
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080e1c;color:#f1f5f9;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:linear-gradient(135deg,#172554,#312e81);
+ padding:24px 16px;text-align:center;
+}
+h1{margin:0 0 8px;font-size:27px}
+h2{font-size:19px;margin:0 0 16px}
+main{max-width:950px;margin:auto;padding:14px}
+small,.muted{color:#a5b4cc}
+.grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
+}
+.card,.panel{
+ background:#141e32;border:1px solid #29364e;
+ border-radius:17px;padding:16px;
+}
+.panel{margin-top:16px}
+.value{font-size:23px;font-weight:bold;margin-top:8px;
+ overflow-wrap:anywhere}
+.green{color:#4ade80}
+.blue{color:#60a5fa}
+.red{color:#fb7185}
+.purple{color:#c084fc}
+label{display:block;margin:12px 0 6px;color:#cbd5e1}
+input,select,button{
+ width:100%;padding:12px;border-radius:10px;
+ font-size:15px;border:1px solid #334155;
+}
+input,select{background:#0b1222;color:white}
+button{
+ background:#2563eb;color:white;font-weight:bold;
+ cursor:pointer;margin-top:10px;border:0;
+}
+.secondary{background:#334155}
+.danger{background:#991b1b}
+.row{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:10px;padding:12px 0;
+ border-bottom:1px solid #29364e;
+}
+.row>div{min-width:0;overflow-wrap:anywhere}
+.mini{width:auto;padding:8px 12px;font-size:12px}
+nav{
+ display:flex;gap:8px;overflow:auto;padding:10px 0;
+}
+nav button{white-space:nowrap;width:auto;margin:0}
+section[hidden]{display:none}
+.hero{
+ background:linear-gradient(135deg,#172554,#134e4a);
+ padding:22px;border-radius:20px;margin-bottom:14px;
+}
+.hero .value{font-size:34px}
+.bar{height:14px;display:flex;border-radius:20px;
+ overflow:hidden;background:#29364e;margin:12px 0}
+#message{color:#fbbf24;padding:8px 0;white-space:pre-wrap}
+footer{text-align:center;padding:24px;color:#94a3b8}
+@media(min-width:700px){
+ .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+</style>
+</head>
+
+<body>
+<header>
+<h1>💰 Echo Finance Pro</h1>
+<small id="clock"></small>
+</header>
+
+<main>
+<nav>
+<button onclick="show('dashboard')">Dashboard</button>
+<button onclick="show('accounts')">Accounts</button>
+<button onclick="show('transaction')">Transaction</button>
+<button onclick="show('reports')">Reports</button>
+<button onclick="show('settings')">Settings</button>
+</nav>
+
+<div id="message" role="status"></div>
+
+<section id="dashboard">
+<div class="hero">
+<small>Total Net Worth</small>
+<div class="value green" id="net">₹0</div>
+</div>
+
+<div class="grid">
+<div class="card"><small>🏦 Bank</small>
+<div class="value blue" id="bank">₹0</div></div>
+<div class="card"><small>💵 Cash</small>
+<div class="value green" id="cash">₹0</div></div>
+<div class="card"><small>📈 Investment</small>
+<div class="value purple" id="invest">₹0</div></div>
+<div class="card"><small>📉 Monthly Expense</small>
+<div class="value red" id="monthlyExpense">₹0</div></div>
+</div>
+
+<div class="panel">
+<h2>Asset Distribution</h2>
+<div class="bar" id="assetBar"></div>
+<div id="assetLegend"></div>
+</div>
+
+<div class="panel">
+<h2>🏦 My Accounts</h2>
+<div id="accountList"></div>
+</div>
+
+<button onclick="show('transaction')">➕ Add Transaction</button>
+</section>
+
+<section id="accounts" hidden>
+<div class="panel">
+<h2>➕ Add Account</h2>
+<form id="accountForm">
+<label>Account Name</label>
+<input id="accountName" required placeholder="SBI, HDFC, Groww...">
+<label>Account Type</label>
+<select id="accountType">
+<option value="bank">Bank</option>
+<option value="cash">Cash Wallet</option>
+<option value="invest">Investment</option>
+</select>
+<label>Opening Balance (₹)</label>
+<input id="opening" type="number" min="0" step=".01" value="0" required>
+<button type="submit">Save Account</button>
+</form>
+</div>
+<div class="panel">
+<h2>My Accounts</h2>
+<div id="manageAccounts"></div>
+</div>
+</section>
+
+<section id="transaction" hidden>
+<div class="panel">
+<h2 id="formTitle">➕ Add Transaction</h2>
+<form id="txForm">
+<label>Transaction Type</label>
+<select id="type">
+<option value="income">Income</option>
+<option value="expense">Expense</option>
+<option value="transfer">Transfer / Investment</option>
+</select>
+
+<label id="fromLabel">Account</label>
+<select id="from"></select>
+
+<div id="toBox" hidden>
+<label>To Account</label>
+<select id="to"></select>
+</div>
+
+<label>Amount (₹)</label>
+<input id="amount" type="number" min=".01"
+ step=".01" required>
+
+<label>Category</label>
+<select id="category">
+<option>Salary</option><option>Business</option>
+<option>Food</option><option>Shopping</option>
+<option>Travel</option><option>Bills</option>
+<option>Health</option><option>Education</option>
+<option>Gold</option><option>Silver</option>
+<option>Stocks</option><option>Mutual Fund</option>
+<option>Other</option>
+</select>
+
+<label>Date</label>
+<input id="date" type="date" required>
+<label>Note</label>
+<input id="note" maxlength="200" placeholder="Optional">
+<button type="submit">Save Transaction</button>
+<button type="button" class="secondary" id="cancelEdit"
+ hidden>Cancel Edit</button>
+</form>
+</div>
+</section>
+
+<section id="reports" hidden>
+<div class="panel">
+<h2>📊 Monthly Report</h2>
+<input id="month" type="month">
+<div class="grid" style="margin-top:12px">
+<div class="card"><small>Income</small>
+<div class="value green" id="rIncome"></div></div>
+<div class="card"><small>Expense</small>
+<div class="value red" id="rExpense"></div></div>
+</div>
+<div id="categoryReport"></div>
+</div>
+</section>
+
+<section id="settings" hidden>
+<div class="panel">
+<h2>⚙️ Data Management</h2>
+<button onclick="backup()">Download JSON Backup</button>
+<button class="secondary" onclick="exportCSV()">Export CSV</button>
+<label>Restore Backup</label>
+<input type="file" id="restoreFile" accept=".json">
+<button class="danger" onclick="resetAll()">Reset All Data</button>
+</div>
+</section>
+
+<div class="panel">
+<h2>🕘 Transaction History</h2>
+<input id="search" placeholder="Search history">
+<select id="filter" style="margin-top:8px">
+<option value="all">All Types</option>
+<option value="income">Income</option>
+<option value="expense">Expense</option>
+<option value="transfer">Transfer</option>
+</select>
+<div id="history"></div>
+</div>
+</main>
+
+<footer>Echo Finance Pro v2.0<br>
+Made with ❤️ by Echoverse Studio</footer>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const KEY="echo_finance_pro_v2";
+const uid=()=>Date.now().toString(36)+"_"+Math.random().toString(36).slice(2);
+const today=()=>{
+ const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")
+ +"-"+String(d.getDate()).padStart(2,"0");
+};
+const money=n=>new Intl.NumberFormat("en-IN",{
+ style:"currency",currency:"INR"
+}).format(n/100);
+
+let db={accounts:[
+ {id:"cash",name:"Cash Wallet",type:"cash",opening:0}
+],transactions:[]};
+let editing=null;
+let blocked=false;
+
+function msg(s){$("message").textContent=s}
+function show(id){
+ document.querySelectorAll("main > section").forEach(s=>{
+  s.hidden=s.id!==id;
+ });
+ msg("");
+}
+
+function balances(data){
+ const b={};
+ data.accounts.forEach(a=>b[a.id]=a.opening);
+ data.transactions.forEach(t=>{
+  if(t.type==="income") b[t.from]+=t.amount;
+  if(t.type==="expense") b[t.from]-=t.amount;
+  if(t.type==="transfer"){
+   b[t.from]-=t.amount;
+   b[t.to]+=t.amount;
+  }
+ });
+ return b;
+}
+
+function valid(data){
+ if(!data||!Array.isArray(data.accounts)||
+ !Array.isArray(data.transactions)) return false;
+ const ids=new Set();
+ for(const a of data.accounts){
+  if(!a||typeof a.id!=="string"||
+   !/^[a-zA-Z0-9_]+$/.test(a.id)||
+   ids.has(a.id)||typeof a.name!=="string"||
+   !["bank","cash","invest"].includes(a.type)||
+   !Number.isSafeInteger(a.opening)||a.opening<0)
+   return false;
+  ids.add(a.id);
+ }
+ const tids=new Set();
+ for(const t of data.transactions){
+  if(!t||typeof t.id!=="string"||tids.has(t.id)||
+   !["income","expense","transfer"].includes(t.type)||
+   !ids.has(t.from)||!Number.isSafeInteger(t.amount)||
+   t.amount<=0||typeof t.date!=="string"||
+   !/^\d{4}-\d{2}-\d{2}$/.test(t.date)||
+   typeof t.category!=="string"||typeof t.note!=="string")
+   return false;
+  if(t.type==="transfer"&&(!ids.has(t.to)||t.to===t.from))
+   return false;
+  tids.add(t.id);
+ }
+ return Object.values(balances(data)).every(Number.isSafeInteger);
+}
+
+try{
+ const raw=localStorage.getItem(KEY);
+ if(raw){
+  const saved=JSON.parse(raw);
+  if(!valid(saved)) throw Error("Invalid data");
+  db=saved;
+ }
+}catch(e){blocked=true;msg("Storage load failed. Existing data was not changed.");}
+
+function save(next){
+ if(blocked){msg("Storage unavailable.");return false}
+ if(!valid(next)){msg("Invalid data.");return false}
+ try{
+  localStorage.setItem(KEY,JSON.stringify(next));
+  db=next;
+  return true;
+ }catch(e){msg("Save failed. Check browser storage.");return false}
+}
+
+function el(tag,text,cls){
+ const e=document.createElement(tag);
+ if(text!==undefined)e.textContent=text;
+ if(cls)e.className=cls;
+ return e;
+}
+function accountName(id){
+ return db.accounts.find(a=>a.id===id)?.name||"Unknown";
+}
+function typeName(t){
+ return {bank:"Bank",cash:"Cash",invest:"Investment"}[t];
+}
+function fillSelect(select){
+ const old=select.value;
+ select.replaceChildren();
+ db.accounts.forEach(a=>{
+  const o=el("option",a.name+" • "+typeName(a.type));
+  o.value=a.id;select.append(o);
+ });
+ if(db.accounts.some(a=>a.id===old))select.value=old;
+}
+
+function render(){
+ const b=balances(db);
+ const sums={bank:0,cash:0,invest:0};
+ db.accounts.forEach(a=>sums[a.type]+=b[a.id]);
+ $("bank").textContent=money(sums.bank);
+ $("cash").textContent=money(sums.cash);
+ $("invest").textContent=money(sums.invest);
+ $("net").textContent=money(sums.bank+sums.cash+sums.invest);
+ $("accountList").replaceChildren();
+ $("manageAccounts").replaceChildren();
+
+ db.accounts.forEach(a=>{
+  const row=el("div",undefined,"row");
+  const left=el("div",a.name);
+  left.append(el("br"),el("small",typeName(a.type)));
+  row.append(left,el("strong",money(b[a.id])));
+  $("accountList").append(row);
+  const m=el("div",undefined,"row");
+  m.append(el("div",a.name+" • "+money(b[a.id])));
+  const del=el("button","Delete","mini danger");
+  del.onclick=()=>deleteAccount(a.id);
+  m.append(del);$("manageAccounts").append(m);
+ });
+ if(!db.accounts.length)$("accountList").textContent="No accounts.";
+ $("assetBar").replaceChildren();
+ $("assetLegend").replaceChildren();
+ const positive=Object.values(sums).reduce((s,n)=>s+Math.max(0,n),0);
+ [["bank","Bank","#3b82f6"],["cash","Cash","#22c55e"],
+ ["invest","Investment","#a855f7"]].forEach(([k,n,c])=>{
+  const bar=el("div");
+  bar.style.background=c;
+  bar.style.width=(positive?Math.max(0,sums[k])/positive*100:0)+"%";
+  $("assetBar").append(bar);
+  $("assetLegend").append(el("div",n+" : "+money(sums[k]),"muted"));
+ });
+ fillSelect($("from"));fillSelect($("to"));
+ updateType();report();history();
+}
+
+$("accountForm").onsubmit=e=>{
+ e.preventDefault();
+ const name=$("accountName").value.trim();
+ const opening=Math.round(Number($("opening").value)*100);
+ if(!name||!Number.isSafeInteger(opening)||opening<0)return;
+ const a={id:uid(),name,type:$("accountType").value,opening};
+ if(save({...db,accounts:[...db.accounts,a]})){
+  e.target.reset();render();msg("Account added.");
+ }
+};
+
+function deleteAccount(id){
+ if(db.transactions.some(t=>t.from===id||t.to===id)){
+  msg("Account has transactions. Delete those first.");return;
+ }
+ if(!confirm("Delete this account?"))return;
+ if(save({...db,accounts:db.accounts.filter(a=>a.id!==id)})){
+  render();msg("Account deleted.");
+ }
+}
+
+function updateType(){
+ const transfer=$("type").value==="transfer";
+ $("toBox").hidden=!transfer;
+ $("to").disabled=!transfer;
+ $("to").required=transfer;
+ $("fromLabel").textContent=transfer?"From Account":"Account";
+}
+$("type").onchange=updateType;
+
+function clearEdit(){
+ editing=null;$("txForm").reset();
+ $("date").value=today();
+ $("formTitle").textContent="➕ Add Transaction";
+ $("cancelEdit").hidden=true;updateType();
+}
+$("cancelEdit").onclick=clearEdit;
+
+$("txForm").onsubmit=e=>{
+ e.preventDefault();
+ const t={
+  id:editing||uid(),
+  type:$("type").value,
+  from:$("from").value,
+  to:$("type").value==="transfer"?$("to").value:"",
+  amount:Math.round(Number($("amount").value)*100),
+  category:$("category").value,
+  date:$("date").value,
+  note:$("note").value.trim()
+ };
+ if(!Number.isSafeInteger(t.amount)||t.amount<=0){
+  msg("Enter valid amount.");return;
+ }
+ if(t.type==="transfer"&&t.from===t.to){
+  msg("Select two different accounts.");return;
+ }
+ const others=db.transactions.filter(x=>x.id!==editing);
+ const next={...db,transactions:[...others,t]};
+ const b=balances(next);
+ if(Object.values(b).some(n=>n<0)){
+  msg("Insufficient balance. Check account balance.");return;
+ }
+ if(save(next)){
+  clearEdit();render();show("dashboard");msg("Transaction saved.");
+ }
+};
+
+function editTx(id){
+ const t=db.transactions.find(x=>x.id===id);
+ if(!t)return;
+ editing=id;
+ show("transaction");
+ $("type").value=t.type;$("from").value=t.from;
+ $("to").value=t.to||"";
+ $("amount").value=(t.amount/100).toFixed(2);
+ $("category").value=t.category;
+ $("date").value=t.date;$("note").value=t.note;
+ $("formTitle").textContent="✏️ Edit Transaction";
+ $("cancelEdit").hidden=false;updateType();
+}
+
+function deleteTx(id){
+ if(!confirm("Delete this transaction?"))return;
+ const next={...db,transactions:db.transactions.filter(t=>t.id!==id)};
+ if(Object.values(balances(next)).some(n=>n<0)){
+  msg("Cannot delete: another transaction depends on this balance.");
+  return;
+ }
+ if(save(next)){
+  if(editing===id)clearEdit();
+  render();msg("Transaction deleted.");
+ }
+}
+
+function history(){
+ const q=$("search").value.toLowerCase();
+ const f=$("filter").value;
+ const list=$("history");list.replaceChildren();
+ const items=db.transactions.filter(t=>
+  (f==="all"||t.type===f)&&
+  [t.category,t.note,t.date,accountName(t.from),
+   accountName(t.to)].join(" ").toLowerCase().includes(q)
+ ).slice().reverse().sort((a,b)=>b.date.localeCompare(a.date));
+ if(!items.length){list.textContent="No transactions.";return}
+ items.forEach(t=>{
+  const row=el("div",undefined,"row");
+  const left=el("div");
+  left.append(el("strong",t.category+" • "+t.type));
+  left.append(el("div",accountName(t.from)+
+   (t.type==="transfer"?" → "+accountName(t.to):""),"muted"));
+  left.append(el("small",t.date+(t.note?" • "+t.note:"")));
+  const right=el("div");
+  right.append(el("strong",money(t.amount),
+   t.type==="income"?"green":t.type==="expense"?"red":"blue"));
+  const edit=el("button","Edit","mini secondary");
+  edit.onclick=()=>editTx(t.id);
+  const del=el("button","Delete","mini danger");
+  del.onclick=()=>deleteTx(t.id);
+  right.append(el("br"),edit,del);
+  row.append(left,right);list.append(row);
+ });
+}
+
+function report(){
+ const m=$("month").value;
+ let income=0,expense=0;
+ const cats={};
+ db.transactions.filter(t=>t.date.startsWith(m)).forEach(t=>{
+  if(t.type==="income")income+=t.amount;
+  if(t.type==="expense"){
+   expense+=t.amount;
+   cats[t.category]=(cats[t.category]||0)+t.amount;
+  }
+ });
+ $("rIncome").textContent=money(income);
+ $("rExpense").textContent=money(expense);
+ $("monthlyExpense").textContent=money(expense);
+ $("categoryReport").replaceChildren();
+ Object.entries(cats).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>{
+  const row=el("div",undefined,"row");
+  row.append(el("span",k),el("strong",money(v),"red"));
+  $("categoryReport").append(row);
+ });
+}
+
+function download(name,content,mime){
+ const url=URL.createObjectURL(new Blob([content],{type:mime}));
+ const a=el("a");a.href=url;a.download=name;
+ document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function backup(){
+ download("Echo-Backup-"+today()+".json",
+ JSON.stringify(db,null,2),"application/json");
+}
+function exportCSV(){
+ const cell=v=>{
+  let s=String(v??"");
+  if(/^\s*[=+\-@]/.test(s))s="'"+s;
+  return '"'+s.replace(/"/g,'""')+'"';
+ };
+ const rows=[["Date","Type","From","To","Amount","Category","Note"],
+ ...db.transactions.map(t=>[t.date,t.type,accountName(t.from),
+ t.to?accountName(t.to):"",t.amount/100,t.category,t.note])];
+ download("Echo-Transactions-"+today()+".csv",
+ "\uFEFF"+rows.map(r=>r.map(cell).join(",")).join("\r\n"),
+ "text/csv;charset=utf-8");
+}
+$("restoreFile").onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  if(!valid(data))throw Error();
+  if(confirm("Replace all current data with backup?")&&save(data)){
+   clearEdit();render();msg("Backup restored.");
+  }
+ }catch(err){msg("Invalid backup file.");}
+ e.target.value="";
+};
+function resetAll(){
+ if(!confirm("Permanently delete all data? Export a backup first."))return;
+ const next={accounts:[
+ {id:"cash",name:"Cash Wallet",type:"cash",opening:0}
+ ],transactions:[]};
+ if(save(next)){clearEdit();render();msg("Data reset.");}
+}
+$("search").oninput=history;
+$("filter").onchange=history;
+$("month").onchange=report;
+$("month").value=today().slice(0,7);
+$("date").value=today();
+function clock(){
+ $("clock").textContent=new Date().toLocaleString("en-IN",{
+ dateStyle:"medium",timeStyle:"short"
+ });
+}
+clock();setInterval(clock,1000);render();
+</script>
+</body>
+</html>
